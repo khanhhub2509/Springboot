@@ -31,7 +31,8 @@ public class SecureConfig {
                 .cors(cors -> cors.configure(httpSecurity))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
-                    auth.requestMatchers("/**").permitAll()
+                    auth.requestMatchers("/auth/**", "/uploads/**", "/books/**", "/categories/**", "/publishers/**", "/authors/**", "/payment-methods/**", "/orders/**", "/order-details/**", "/carts/**", "/cart-details/**").permitAll()
+                        .requestMatchers("/admins/**", "/customers/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
