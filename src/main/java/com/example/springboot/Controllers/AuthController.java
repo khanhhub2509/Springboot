@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping({"/api/admin/auth", "/auth"})
 @CrossOrigin(origins = "*")
 public class AuthController {
     @Autowired
@@ -50,16 +50,15 @@ public class AuthController {
         Optional<admin> optionalAdmin = adminRepository.findByEmail(email);
         //Kiểm tra tồn tài không
         if(optionalAdmin.isPresent() && isValidPassword(password, optionalAdmin.get())){
-            String token = jwtUtil.generateToken(email);
+            String token = jwtUtil.generateToken(email, "ADMIN", "ADMIN");
 
-            return ResponseEntity.ok(Map.of(
-                    "message", "Đăng nhập thành công",
-                    "token", token
-            ));
+            return ResponseEntity.ok(Map.of("message", "Đăng nhập thành công", "token", token,
+                    "role", "ADMIN", "admin", adminResponse(optionalAdmin.get())));
         }
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Tài khoản sai");
     }
+
 
     private boolean isValidPassword(String password, admin existingAdmin) {
         String storedPassword = existingAdmin.getPassword();
@@ -78,20 +77,18 @@ public class AuthController {
         return false;
     }
 
-    @GetMapping("/personal")
-    public ResponseEntity<?> getCurrentAdmin(@RequestHeader(value = "Authorization", required = false)String authHeader){
-        //Kiểm tra header authorization tồn tại không
-        if(authHeader == null || authHeader.startsWith("Bearer ")){
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Lỗi token");
-        }
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() { return ResponseEntity.noContent().build(); }
 
-        String token = authHeader.substring(7);
+    @GetMapping({"/me", "/personal"})
+    public ResponseEntity<?> getCurrentAdmin(org.springframework.security.core.Authentication authentication) {
+        return adminRepository.findByEmail(authentication.getName())
+                .<ResponseEntity<?>>map(admin -> ResponseEntity.ok(adminResponse(admin)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Không tìm thấy tài khoản quản trị")));
+    }
 
-        //Xác thực token
-        if(jwtUtil.validateToken(token)){
-            String email = jwtUtil.extractEmail(token);
-            return ResponseEntity.ok("Xác thực thành công");
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Xác thực thất bại");
+    private Map<String, Object> adminResponse(admin account) {
+        return Map.of("id", account.getId(), "email", account.getEmail(),
+                "fullName", account.getFullName() == null ? "" : account.getFullName(), "role", "ADMIN");
     }
 }

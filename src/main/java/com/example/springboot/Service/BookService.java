@@ -67,7 +67,7 @@ public class BookService {
 
         //Xử lý ảnh
         try {
-            if (file != null & !file.isEmpty()){
+            if (file != null && !file.isEmpty()){
                 String fileName = saveImage(file);
                 book.setImage(fileName);
             }
@@ -102,13 +102,12 @@ public class BookService {
         existingBook.setPublishYear(book.getPublishYear());
         existingBook.setQuantity(book.getQuantity());
         existingBook.setPrice(book.getPrice());
-        existingBook.setImage(book.getImage());
         existingBook.setCategory(book.getCategory());
         existingBook.setAuthor(book.getAuthor());
         existingBook.setPublisher(book.getPublisher());
 
         try {
-            if(file != null & !file.isEmpty()){
+            if(file != null && !file.isEmpty()){
                 deleteOldImage(existingBook.getImage());
                 String fileName = saveImage(file);
                 existingBook.setImage(fileName);

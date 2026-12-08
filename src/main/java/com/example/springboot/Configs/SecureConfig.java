@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
@@ -31,8 +32,15 @@ public class SecureConfig {
                 .cors(cors -> cors.configure(httpSecurity))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
-                    auth.requestMatchers("/auth/**", "/uploads/**", "/books/**", "/categories/**", "/publishers/**", "/authors/**", "/payment-methods/**", "/orders/**", "/order-details/**", "/carts/**", "/cart-details/**").permitAll()
-                        .requestMatchers("/admins/**", "/customers/**").authenticated()
+                    auth.requestMatchers(HttpMethod.GET,
+                            "/actuator/health", "/uploads/**", "/books/**", "/categories/**",
+                            "/publishers/**", "/authors/**", "/payment-methods/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/admin/auth/login", "/auth/login", "/api/customer/auth/register", "/api/customer/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/admin/auth/register", "/auth/register").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/auth/**", "/auth/**", "/admins/**", "/customers/**").hasRole("ADMIN")
+                        .requestMatchers("/api/customer/auth/**").hasRole("USER")
+                        .requestMatchers("/orders/**", "/order-details/**", "/carts/**", "/cart-details/**").hasRole("ADMIN")
+                        .requestMatchers("/books/**", "/categories/**", "/publishers/**", "/authors/**", "/payment-methods/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -12,7 +12,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -42,7 +43,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         //Kiểm tra có email chưa Spring Secure chưa ghi nhận đăng nhập
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             if (jwtUtil.validateToken(token)) {
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(email, null, new ArrayList<>());
+                String role;
+                String audience;
+                try {
+                    role = jwtUtil.extractRole(token);
+                    audience = jwtUtil.extractAudience(token);
+                } catch (Exception exception) {
+                    role = null;
+                    audience = null;
+                }
+                boolean isAdminToken = "ADMIN".equals(role) && "ADMIN".equals(audience);
+                boolean isCustomerToken = "USER".equals(role) && "CUSTOMER".equals(audience);
+                List<SimpleGrantedAuthority> authorities = isAdminToken ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+                        : isCustomerToken ? List.of(new SimpleGrantedAuthority("ROLE_USER")) : List.of();
+                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(email, null, authorities);
                 authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 //đăng ký cho admin vào hệ thống

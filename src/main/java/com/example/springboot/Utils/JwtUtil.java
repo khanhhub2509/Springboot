@@ -24,13 +24,25 @@ public class JwtUtil {
     }
 
     //Tạo iwt
-    public String generateToken(String email){
+    public String generateToken(String email, String role, String audience){
         return Jwts.builder()
                 .setSubject(email) //Thêm email vào token
+                .claim("role", role)
+                .claim("audience", audience)
                 .setIssuedAt(new Date()) //Thời gian tạp token
                 .setExpiration(new Date(System.currentTimeMillis() + keyLifeTime)) //Thời gian token nó sống
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256) //Thuật toán mã hóa
                 .compact();
+    }
+
+    public String extractRole(String token) {
+        return Jwts.parserBuilder().setSigningKey(getSigningKey()).build()
+                .parseClaimsJws(token).getBody().get("role", String.class);
+    }
+
+    public String extractAudience(String token) {
+        return Jwts.parserBuilder().setSigningKey(getSigningKey()).build()
+                .parseClaimsJws(token).getBody().get("audience", String.class);
     }
 
     //Lấy admin từ jwt
