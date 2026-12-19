@@ -6,7 +6,7 @@ import java.util.List;
 
 import jakarta.persistence.*;
 
-@Entity
+@Entity(name = "OrderEntity")
 @Table(name = "orders")
 public class order {
     @Id
@@ -24,6 +24,12 @@ public class order {
     //Attr statu tương tứng vói cột status trong db
     @Column(columnDefinition = "VARCHAR(20)")
     private String status;
+
+    @Column(name = "shipping_address", nullable = false, length = 255)
+    private String shippingAddress;
+
+    @Column(name = "phone", nullable = false, length = 20)
+    private String phone;
 
     //Nhiều order thuộc về 1 customer
     @ManyToOne(fetch = FetchType.LAZY)
@@ -74,6 +80,11 @@ public class order {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    public String getShippingAddress() { return shippingAddress; }
+    public void setShippingAddress(String shippingAddress) { this.shippingAddress = shippingAddress; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
     public customer getCustomer() {
         return customer;

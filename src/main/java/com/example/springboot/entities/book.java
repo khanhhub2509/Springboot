@@ -132,4 +132,5 @@ public class book {
     public void setCartDetails(List<cart_detail> cartDetails) {
         this.cartDetails = cartDetails;
     }
+
 }

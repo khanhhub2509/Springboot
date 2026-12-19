@@ -32,14 +32,16 @@ public class OrderDetailService {
 
     //Tạo order_detail
     public order_detail createOrderDetail(order_detail orderDetail) {
+        if (orderDetail.getOrder() == null || orderDetail.getOrder().getId() == null
+                || orderDetail.getBook() == null || orderDetail.getBook().getId() == null) {
+            throw new IllegalArgumentException("Chi tiết đơn hàng thiếu đơn hàng hoặc sách");
+        }
         Long orderId = orderDetail.getOrder().getId();
         Long bookId = orderDetail.getBook().getId();
-        if (!orderRepository.existsById(orderId)) {
-            throw new RuntimeException("Khong ton tai don hang");
-        }
-        if (!bookRepository.existsById(bookId)) {
-            throw new RuntimeException("Khong ton tai sach");
-        }
+        orderDetail.setOrder(orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai don hang")));
+        orderDetail.setBook(bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai sach")));
         return orderDetailRepository.save(orderDetail);
     }
 
@@ -48,12 +50,10 @@ public class OrderDetailService {
         order_detail existingOrderDetail = getOrderDetailById(id);
         Long orderId = orderDetail.getOrder().getId();
         Long bookId = orderDetail.getBook().getId();
-        if (!orderRepository.existsById(orderId)) {
-            throw new RuntimeException("Khong ton tai don hang");
-        }
-        if (!bookRepository.existsById(bookId)) {
-            throw new RuntimeException("Khong ton tai sach");
-        }
+        orderDetail.setOrder(orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai don hang")));
+        orderDetail.setBook(bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai sach")));
 
         //Update lại existing
         existingOrderDetail.setQuantity(orderDetail.getQuantity());

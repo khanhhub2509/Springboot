@@ -4,9 +4,12 @@ import com.example.springboot.Repositories.AdminRepository;
 import com.example.springboot.Repositories.CustomerRepository;
 import com.example.springboot.Repositories.OrderRepository;
 import com.example.springboot.Repositories.PaymentMethodRepository;
+import com.example.springboot.Repositories.BookRepository;
 import com.example.springboot.entities.order;
+import com.example.springboot.entities.order_detail;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +27,9 @@ public class OrderService {
     @Autowired
     public PaymentMethodRepository paymentMethodRepository;
 
+    @Autowired
+    public BookRepository bookRepository;
+
     //Lấy toàn bộ order
     public List<order> getAllOrder() {
         return orderRepository.findAll();
@@ -35,18 +41,34 @@ public class OrderService {
     }
 
     //Tạo order
+    @Transactional
     public order createOrder(order order) {
+        if (order.getCustomer() == null || order.getCustomer().getId() == null
+                || order.getAdmin() == null || order.getAdmin().getId() == null
+                || order.getPaymentMethod() == null || order.getPaymentMethod().getId() == null) {
+            throw new IllegalArgumentException("Thiếu khách hàng, quản trị viên hoặc phương thức thanh toán");
+        }
+
         Long customerId = order.getCustomer().getId();
         Long adminId = order.getAdmin().getId();
         Long paymentId = order.getPaymentMethod().getId();
-        if (!customerRepository.existsById(customerId)) {
-            throw new RuntimeException("Khong ton tai khach hang");
-        }
-        if (!adminRepository.existsById(adminId)) {
-            throw new RuntimeException("Khong ton tai admin");
-        }
-        if (!paymentMethodRepository.existsById(paymentId)) {
-            throw new RuntimeException("Khong ton tai phuong thuc thanh toan");
+        order.setCustomer(customerRepository.findById(customerId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai khach hang")));
+        order.setAdmin(adminRepository.findById(adminId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai admin")));
+        order.setPaymentMethod(paymentMethodRepository.findById(paymentId)
+                .orElseThrow(() -> new RuntimeException("Khong ton tai phuong thuc thanh toan")));
+
+        for (order_detail detail : order.getOrderDetails()) {
+            if (detail.getBook() == null || detail.getBook().getId() == null) {
+                throw new IllegalArgumentException("Chi tiết đơn hàng thiếu sách");
+            }
+            if (detail.getQuantity() == null || detail.getQuantity() <= 0 || detail.getPrice() <= 0) {
+                throw new IllegalArgumentException("Số lượng và giá của chi tiết đơn hàng phải lớn hơn 0");
+            }
+            detail.setBook(bookRepository.findById(detail.getBook().getId())
+                    .orElseThrow(() -> new RuntimeException("Khong ton tai sach")));
+            detail.setOrder(order);
         }
         return orderRepository.save(order);
     }

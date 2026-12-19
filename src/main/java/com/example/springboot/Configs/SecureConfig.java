@@ -39,6 +39,7 @@ public class SecureConfig {
                         .requestMatchers(HttpMethod.POST, "/api/admin/auth/register", "/auth/register").hasRole("ADMIN")
                         .requestMatchers("/api/admin/auth/**", "/auth/**", "/admins/**", "/customers/**").hasRole("ADMIN")
                         .requestMatchers("/api/customer/auth/**").hasRole("USER")
+                        .requestMatchers("/orders/checkout", "/api/customer/orders/**").hasRole("USER")
                         .requestMatchers("/orders/**", "/order-details/**", "/carts/**", "/cart-details/**").hasRole("ADMIN")
                         .requestMatchers("/books/**", "/categories/**", "/publishers/**", "/authors/**", "/payment-methods/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
