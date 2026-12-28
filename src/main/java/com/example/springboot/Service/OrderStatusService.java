@@ -43,8 +43,8 @@ public class OrderStatusService {
     public OrderDetailResponse cancelOrder(Long id) {
         order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng " + id));
-        if ("Hoàn thành".equals(order.getStatus()) || "Đã hủy".equals(order.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Đơn hàng ở trạng thái hiện tại không thể hủy");
+        if (!"Chờ xác nhận".equals(order.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ có thể hủy đơn đang chờ xác nhận");
         }
         order.setStatus("Đã hủy");
         orderRepository.save(order);

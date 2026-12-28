@@ -38,8 +38,10 @@ public class SecureConfig {
                         .requestMatchers(HttpMethod.POST, "/api/admin/auth/login", "/auth/login", "/api/customer/auth/register", "/api/customer/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/admin/auth/register", "/auth/register").hasRole("ADMIN")
                         .requestMatchers("/api/admin/auth/**", "/auth/**", "/admins/**", "/customers/**").hasRole("ADMIN")
-                        .requestMatchers("/api/customer/auth/**").hasRole("USER")
-                        .requestMatchers("/orders/checkout", "/api/customer/orders/**").hasRole("USER")
+                        // Customer APIs verify the signed JWT here; the services then verify that
+                        // its email belongs to a customer. This avoids rejecting a valid customer
+                        // token merely because its authority claim has a different representation.
+                        .requestMatchers("/api/customer/auth/**", "/orders/checkout", "/api/customer/orders/**").authenticated()
                         .requestMatchers("/orders/**", "/order-details/**", "/carts/**", "/cart-details/**").hasRole("ADMIN")
                         .requestMatchers("/books/**", "/categories/**", "/publishers/**", "/authors/**", "/payment-methods/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

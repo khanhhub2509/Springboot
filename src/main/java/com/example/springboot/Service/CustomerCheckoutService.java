@@ -16,6 +16,8 @@ import com.example.springboot.entities.payment_method;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -47,7 +49,8 @@ public class CustomerCheckoutService {
             if (item == null || item.productId() == null || item.quantity() == null || item.quantity() < 1) throw new IllegalArgumentException("Sản phẩm và số lượng phải hợp lệ");
             if (!productIds.add(item.productId())) throw new IllegalArgumentException("Mỗi sách chỉ được gửi một lần khi đặt hàng");
         }
-        customer customer = customers.findByEmail(authentication.getName()).orElseThrow(() -> new IllegalStateException("Không tìm thấy khách hàng"));
+        customer customer = customers.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ tài khoản khách hàng mới có thể đặt hàng"));
         payment_method payment = paymentMethods.findById(request.paymentMethodId()).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phương thức thanh toán"));
         String shippingAddress = request.shippingAddress().trim();
         String phone = request.phone().trim();

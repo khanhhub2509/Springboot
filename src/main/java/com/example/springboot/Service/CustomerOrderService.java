@@ -53,7 +53,7 @@ public class CustomerOrderService {
         if (order.getCustomer() == null || !customer.getId().equals(order.getCustomer().getId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng");
         }
-        if (!("Chờ xác nhận".equals(order.getStatus()) || "PENDING".equals(order.getStatus()))) {
+        if (!"Chờ xác nhận".equals(order.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ có thể hủy đơn đang chờ xác nhận");
         }
         for (order_detail detail : order.getOrderDetails()) {

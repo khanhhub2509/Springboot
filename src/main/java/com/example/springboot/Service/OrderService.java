@@ -10,6 +10,8 @@ import com.example.springboot.entities.order_detail;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -43,10 +45,20 @@ public class OrderService {
     //Tạo order
     @Transactional
     public order createOrder(order order) {
+        if (order == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu đơn hàng là bắt buộc");
+        }
         if (order.getCustomer() == null || order.getCustomer().getId() == null
                 || order.getAdmin() == null || order.getAdmin().getId() == null
                 || order.getPaymentMethod() == null || order.getPaymentMethod().getId() == null) {
-            throw new IllegalArgumentException("Thiếu khách hàng, quản trị viên hoặc phương thức thanh toán");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu khách hàng, quản trị viên hoặc phương thức thanh toán");
+        }
+        if (order.getShippingAddress() == null || order.getShippingAddress().isBlank()
+                || order.getPhone() == null || order.getPhone().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Địa chỉ nhận hàng và số điện thoại là bắt buộc");
+        }
+        if (order.getOrderDetails() == null || order.getOrderDetails().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Đơn hàng phải có ít nhất một sản phẩm");
         }
 
         Long customerId = order.getCustomer().getId();
@@ -61,10 +73,10 @@ public class OrderService {
 
         for (order_detail detail : order.getOrderDetails()) {
             if (detail.getBook() == null || detail.getBook().getId() == null) {
-                throw new IllegalArgumentException("Chi tiết đơn hàng thiếu sách");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chi tiết đơn hàng thiếu sách");
             }
             if (detail.getQuantity() == null || detail.getQuantity() <= 0 || detail.getPrice() <= 0) {
-                throw new IllegalArgumentException("Số lượng và giá của chi tiết đơn hàng phải lớn hơn 0");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số lượng và giá của chi tiết đơn hàng phải lớn hơn 0");
             }
             detail.setBook(bookRepository.findById(detail.getBook().getId())
                     .orElseThrow(() -> new RuntimeException("Khong ton tai sach")));
