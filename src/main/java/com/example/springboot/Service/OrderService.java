@@ -14,6 +14,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
 public class OrderService {
@@ -61,6 +64,9 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Đơn hàng phải có ít nhất một sản phẩm");
         }
 
+        // Order dates follow Vietnam's calendar day, independent of server timezone.
+        order.setOrderDate(Date.valueOf(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"))));
+
         Long customerId = order.getCustomer().getId();
         Long adminId = order.getAdmin().getId();
         Long paymentId = order.getPaymentMethod().getId();
@@ -100,8 +106,9 @@ public class OrderService {
         if (!paymentMethodRepository.existsById(paymentId)) {
             throw new RuntimeException("Khong ton tai phuong thuc thanh toan");
         }
-        //Update lại existing
-        existingOrder.setOrderDate(order.getOrderDate());
+        if (order.getOrderDate() != null) {
+            existingOrder.setOrderDate(order.getOrderDate());
+        }
         existingOrder.setTotalAmount(order.getTotalAmount());
         existingOrder.setStatus(order.getStatus());
         existingOrder.setAdmin(order.getAdmin());

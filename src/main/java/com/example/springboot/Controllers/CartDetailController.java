@@ -4,8 +4,11 @@ import com.example.springboot.Service.CartDetailService;
 import com.example.springboot.entities.cart_detail;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -25,8 +28,12 @@ public class CartDetailController {
     }
 
     @PostMapping("/create")
-    public cart_detail createCartDetail(@RequestBody cart_detail cartDetail) {
-        return cartDetailService.createCartDetail(cartDetail);
+    public ResponseEntity<Map<String, Object>> createCartDetail(@RequestBody cart_detail cartDetail) {
+        cart_detail createdCartDetail = cartDetailService.createCartDetail(cartDetail);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "message", "Thêm sản phẩm vào giỏ hàng thành công",
+                "cartDetail", createdCartDetail
+        ));
     }
 
     @PutMapping("/{id}")
